@@ -25,3 +25,6 @@ MUJOCO_LOG.TXT
 **/발표용_영상.zip
 03_KICEM2026_대학생/논문 사용폰트*.zip
 sim/third_party/
+
+# 최종보고서 Word 원본은 로컬에만 둠 (깃에는 md만)
+01_사기설/최종보고서/최종보고서_강건수정안.docx
