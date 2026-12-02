@@ -1,0 +1,2 @@
+[drop=G1] seed 700300: filled 7/16, spec False, gate events {'g0': 10, 'g1': 0, 'g2': 77, 'g2t': 76, 'g3': 76}, policy resets 102, wall 206 s (sim 999 s)
+[drop=G1] seed 700301: filled 8/16, spec False, gate events {'g0': 10, 'g1': 0, 'g2': 73, 'g2t': 72, 'g3': 72}, policy resets 98, wall 178 s (sim 957 s)

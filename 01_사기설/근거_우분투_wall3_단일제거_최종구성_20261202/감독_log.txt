@@ -1,0 +1,33 @@
+2026-12-02 17:15:14 감독 시작 pid 884809
+2026-12-02 17:15:14 시작 LOO_none (wrapper pid 884811): venv/bin/python -m wall3.eval_loo_20261202 --out outputs/wall3/eval_loo_none_20261202 --condition loo_none --chunks 6 --parallel 6 --env-version main_v1_eval
+2026-12-02 17:15:14 시작 LOO_G0 (wrapper pid 884813): venv/bin/python -m wall3.eval_loo_20261202 --out outputs/wall3/eval_loo_G0_20261202 --condition loo_G0 --chunks 6 --parallel 6 --env-version main_v1_eval
+2026-12-02 17:51:14 끝 LOO_none
+2026-12-02 17:53:14 끝 LOO_G0
+2026-12-02 17:53:14 단계 끝 LOO_none_G0
+2026-12-02 17:53:14 시작 LOO_H (wrapper pid 902243): venv/bin/python -m wall3.eval_loo_20261202 --out outputs/wall3/eval_loo_H_20261202 --condition loo_H --chunks 6 --parallel 6 --env-version main_v1_eval
+2026-12-02 17:53:14 시작 LOO_G0v (wrapper pid 902245): venv/bin/python -m wall3.eval_loo_20261202 --out outputs/wall3/eval_loo_G0v_20261202 --condition loo_G0v --chunks 6 --parallel 6 --env-version main_v1_eval
+2026-12-02 17:58:00 감독 시작 pid 905739
+2026-12-02 18:14:00 끝 LOO_H
+2026-12-02 18:24:00 끝 LOO_G0v
+2026-12-02 18:24:00 단계 끝 LOO_H_G0v
+2026-12-02 18:24:00 시작 LOO_G1 (wrapper pid 917463): venv/bin/python -m wall3.eval_loo_20261202 --out outputs/wall3/eval_loo_G1_20261202 --condition loo_G1 --seed0 700300 --chunks 6 --parallel 6 --env-version main_v1_eval
+2026-12-02 18:24:00 시작 LOO_G2 (wrapper pid 917465): venv/bin/python -m wall3.eval_loo_20261202 --out outputs/wall3/eval_loo_G2_20261202 --condition loo_G2 --seed0 700300 --chunks 6 --parallel 6 --env-version main_v1_eval
+2026-12-02 18:52:01 끝 LOO_G2
+2026-12-02 19:23:01 끝 LOO_G1
+2026-12-02 19:23:01 단계 끝 LOO_G1_G2
+2026-12-02 19:23:01 시작 LOO_G2t (wrapper pid 945630): venv/bin/python -m wall3.eval_loo_20261202 --out outputs/wall3/eval_loo_G2t_20261202 --condition loo_G2t --seed0 700300 --chunks 6 --parallel 6 --env-version main_v1_eval
+2026-12-02 19:23:01 시작 LOO_G2w (wrapper pid 945632): venv/bin/python -m wall3.eval_loo_20261202 --out outputs/wall3/eval_loo_G2w_20261202 --condition loo_G2w --seed0 700300 --chunks 6 --parallel 6 --env-version main_v1_eval
+2026-12-02 19:50:01 끝 LOO_G2t
+2026-12-02 19:54:01 끝 LOO_G2w
+2026-12-02 19:54:01 단계 끝 LOO_G2t_G2w
+2026-12-02 19:54:01 시작 LOO_G3 (wrapper pid 960583): venv/bin/python -m wall3.eval_loo_20261202 --out outputs/wall3/eval_loo_G3_20261202 --condition loo_G3 --seed0 700300 --chunks 6 --parallel 6 --env-version main_v1_eval
+2026-12-02 19:54:01 시작 LOO_all (wrapper pid 960585): venv/bin/python -m wall3.eval_loo_20261202 --out outputs/wall3/eval_loo_all_20261202 --condition loo_all --seed0 700300 --chunks 6 --parallel 6 --env-version main_v1_eval
+2026-12-02 20:02:02 끝 LOO_all
+2026-12-02 20:08:02 끝 LOO_G3
+2026-12-02 20:08:02 단계 끝 LOO_G3_all
+2026-12-02 20:08:02 시작 LOO_test_none (wrapper pid 967845): venv/bin/python -m wall3.eval_loo_20261202 --out outputs/wall3/eval_loo_test_none_20261202 --condition loo_none --seed0 730000 --chunks 12 --parallel 12 --env-version main_v1_eval
+2026-12-02 20:26:02 끝 LOO_test_none
+2026-12-02 20:26:02 단계 끝 LOO_test
+2026-12-02 20:26:02 시작 LOO_report (wrapper pid 977032): venv/bin/python -m wall3.report_loo_20261202 --out outputs/wall3/report_loo_20261202.json
+2026-12-02 20:27:02 끝 LOO_report
+2026-12-02 20:27:02 단계 끝 LOO_report
