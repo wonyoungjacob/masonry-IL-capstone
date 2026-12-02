@@ -125,3 +125,31 @@ class TestPair(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestTestBatch(unittest.TestCase):
+    def test_seed_rules(self):
+        from wall3.rollout_loo_20261202 import seeds_ok
+        self.assertTrue(seeds_ok("none", [730000, 730099]))
+        self.assertFalse(seeds_ok("G1", [730000]))
+        self.assertFalse(seeds_ok("none", [700399, 730000]))
+        self.assertFalse(seeds_ok("none", [730100]))
+        self.assertTrue(seeds_ok("G1", [700300, 700399]))
+
+    def test_boot_indep(self):
+        from wall3.report_loo_20261202 import boot_indep, pair_indep
+        self.assertEqual(boot_indep(np.full(50, 3.0), np.full(80, 1.0)), (2.0, 2.0))
+        n = 100
+        vx = {k: np.full(n, 16) if k in ("bricks", "pass_A", "pass_B") else np.ones(n) for k in ("bricks", "pass_A", "pass_B", "complete", "spec")}
+        vy = {k: np.full(n, 15) if k in ("bricks", "pass_A", "pass_B") else np.zeros(n) for k in vx}
+        p = pair_indep(vx, vy)
+        self.assertAlmostEqual(p["bricks"]["diff"], 100 / 16)
+        self.assertAlmostEqual(p["spec"]["diff"], 100)
+
+    def test_plan_has_test_stage_last_before_report(self):
+        import wall3.plan_loo_20261202 as P
+        names = [n for n, _ in P.STAGES]
+        self.assertEqual(names[-2:], ["LOO_test", "LOO_report"])
+        cmd = P.STAGES[-2][1][0]["cmd"]
+        self.assertEqual(cmd[cmd.index("--seed0") + 1], "730000")
+        self.assertEqual(cmd.count("--chunks"), 1)

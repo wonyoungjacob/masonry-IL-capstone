@@ -9,12 +9,12 @@
 
 실행: cd sim && PYTHONPATH=. venv/bin/python -m wall3.report_loo_20261202 --out outputs/wall3/report_loo_20261202.json
 """
-import argparse, json
+import argparse, glob, json
 from pathlib import Path
 
 import numpy as np
 
-from wall3.iou_recount_20261125 import CONDS as OLD, SEEDS, boot, load, summarize
+from wall3.iou_recount_20261125 import CONDS as OLD, SEEDS, boot, load, per_wall, sha16, summarize, thresholds
 
 W = "outputs/wall3"
 
@@ -54,6 +54,53 @@ PAIRS = ([(r, "0", "단일 제거: 줄 0 대비") for r in "12345678"]
          + [("0", "9", "⑦단계 나누기: G0v 효과 (같은 날)"), ("9", "⑥", "⑦단계 나누기: 무게 보상 변경 효과 (실행 날짜 다름)"),
             ("0", "⑦11", "실행 간 흔들림: 줄 0 − 11-17 ⑦")]
          + [(r, "⑤", "참고: 11-11 ⑤ Full 기준") for r in ("⑤−H", "⑤−G0", "⑤−G1", "⑤−G2", "⑤−G2w", "⑤−G3", "⑤−all")])
+
+
+TEST_PAT = f"{W}/eval_loo_test_none_20261202/loo_none_part*/rollout.json"     # 2b절 시험 배치 (⑦, 730000 ~ 730099)
+TEST_SEEDS = list(range(730000, 730100))
+
+
+def load_test(pattern=TEST_PAT):
+    """{seed: wall}, [(path, sha16)]: exactly the 100 test-batch seeds, each once."""
+    walls, files = {}, []
+    for f in sorted(glob.glob(pattern)):
+        for w in json.loads(Path(f).read_text())["walls"]:
+            if w["seed"] in walls:
+                raise ValueError(f"시작값 {w['seed']} 중복")
+            walls[w["seed"]] = w
+        files.append((f, sha16(f)))
+    if sorted(walls) != TEST_SEEDS:
+        raise ValueError(f"시험 배치 시작값이 730000 ~ 730099 100개가 아님 ({len(walls)}개)")
+    return walls, files
+
+
+def vectors(walls, seeds, half):
+    """Per-wall metric vectors (seed order) for any seed list."""
+    F, I = zip(*(per_wall(walls[s], half) for s in seeds))
+    F, I = np.array(F), np.array(I)
+    v = {"bricks": F.sum(1), "complete": (F.sum(1) == 16).astype(int),
+         "spec": np.array([int(bool(walls[s]["eval"].get("spec_pass"))) for s in seeds])}
+    for k in ("A", "B"):
+        v[f"pass_{k}"] = ((I >= thresholds(half, k)[None]) & F).sum(1)
+    return v
+
+
+def boot_indep(x, y, n=10000, seed=0):
+    """95 % interval of mean(x) − mean(y), x and y resampled independently (different walls)."""
+    r = np.random.default_rng(seed)
+    x, y = np.asarray(x, float), np.asarray(y, float)
+    m = x[r.integers(0, len(x), (n, len(x)))].mean(1) - y[r.integers(0, len(y), (n, len(y)))].mean(1)
+    return float(np.percentile(m, 2.5)), float(np.percentile(m, 97.5))
+
+
+def pair_indep(vx, vy):
+    out = {}
+    for k, _ in METRICS:
+        sc = 100 / 16 if k == "bricks" else 100
+        lo, hi = boot_indep(vx[k], vy[k])
+        out[k] = {"diff": float((np.mean(vx[k]) - np.mean(vy[k])) * sc), "ci": [lo * sc, hi * sc]}
+    out["verdict_bricks"] = verdict(*out["bricks"]["ci"])
+    return out
 
 
 def half_flags():
@@ -107,6 +154,13 @@ def main():
         vecs[key], names[key] = v, name
     for h, c, kind in PAIRS:
         res["pairs"].append({"kind": kind, "h": h, "c": c, "name": f"{names[h]} − {names[c]}", **pair(vecs[h], vecs[c])})
+    tw, tfiles = load_test()                                          # 2b절: 없으면 실패(감독이 알림)
+    vt = vectors(tw, TEST_SEEDS, half)
+    res["rows"]["T"] = {"name": "시험 배치: ⑦ 최종 구성 (730000 ~ 730099)", **{k: int(np.sum(vt[k])) for k, _ in METRICS}}
+    res["files"]["T"] = tfiles
+    assert all(np.array_equal(vectors(load(ROWS[0][2])[0], SEEDS, half)[k], vecs["0"][k]) for k, _ in METRICS)
+    res["pairs"].append({"kind": "시험 배치 − 개발 배치 줄 0 (독립 두 표본)", "h": "T", "c": "0",
+                         "name": "시험 배치 ⑦ − 개발 배치 ⑦ (줄 0)", **pair_indep(vt, vecs["0"])})
     out.write_text(json.dumps(res, indent=1, ensure_ascii=False))
 
     lines = [res["note"], "", "| 줄 | 조건 | ① 벽돌 성공 / 1600 | ② A | ② B | ③ 완성 / 100 | ④ 시방 / 100 |", "|---|---|---|---|---|---|---|"]

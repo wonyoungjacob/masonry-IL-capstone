@@ -1,6 +1,6 @@
 """최종 구성(⑦) 기준 단일 제거 실험 100벽 평가 (2026-12-02, 01_사기설/우분투지시_단일제거_최종구성_20261202.md).
 wall3/eval_real_20261116.py와 같은 방식(자원 규칙 · 묶음 · 요약)이고, 실행기만 wall3.rollout_loo_20261202 --drop <줄>.
-조건 이름: loo_<줄> (줄 = wall3.rollout_loo_20261202.DROPS). 시작값 700300 ~ 700399, 최종 평가 아님.
+조건 이름: loo_<줄> (줄 = wall3.rollout_loo_20261202.DROPS). 시작값 700300 ~ 700399 (시험 배치 730000 ~ 730099는 loo_none만, 2b절), 최종 평가 아님.
 
 실행: cd sim && venv/bin/python -m wall3.eval_loo_20261202 --out outputs/wall3/<이름> --condition loo_none [--chunks 6 --parallel 6]
 """
@@ -47,8 +47,9 @@ def main():
         raise SystemExit(f"{out} 이미 있음")
     out.mkdir(parents=True)
     seeds = list(range(a.seed0, a.seed0 + a.n))
-    if seeds[0] < 700300 or seeds[-1] > 700399:
-        raise SystemExit("시작값은 700300 ~ 700399만")
+    from wall3.rollout_loo_20261202 import seeds_ok
+    if not seeds_ok(CONDITIONS[a.condition][1], seeds):
+        raise SystemExit("시작값은 700300 ~ 700399 (모든 줄) 또는 730000 ~ 730099 (loo_none만, 2b절)")
     jobs = []
     for ci, part in enumerate(np.array_split(seeds, a.chunks)):
         d = out / f"{a.condition}_part{ci}"

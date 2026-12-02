@@ -14,7 +14,15 @@ import numpy as np
 
 SIM = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(SIM))
-ALLOWED = (700300, 700399)
+ALLOWED = (700300, 700399)          # 개발 배치 (2절 10조건)
+TEST = (730000, 730099)             # 시험 배치 (2b절, 12-02 사용자 지시): 줄 0(⑦)만, 10조건 뒤 한 번
+
+
+def seeds_ok(drop, seeds):
+    """개발 배치는 모든 줄, 시험 배치는 줄 0(drop none)만. 두 배치를 섞지 않는다."""
+    dev = all(ALLOWED[0] <= s <= ALLOWED[1] for s in seeds)
+    test = all(TEST[0] <= s <= TEST[1] for s in seeds)
+    return dev or (test and drop == "none")
 CKPT = "outputs/wall3/main_train_v2_20261022/act_s1000/checkpoints/last/pretrained_model"
 FULL = dict(g1=True, g2=True, g3=True, target="held_grasp", fixes=("k2", "k7"), g0="g0v", g2t=True)
 # 줄 이름 -> ⑦에서 바꾸는 것 (지시서 2절 표). None = 검측 없음(정책만)
@@ -66,8 +74,8 @@ def main():
     ap.add_argument("--record-first", action="store_true")
     ap.add_argument("--device", default="cuda")
     a = ap.parse_args()
-    if any(not ALLOWED[0] <= s <= ALLOWED[1] for s in a.seeds):
-        raise SystemExit(f"시작값은 {ALLOWED}만")
+    if not seeds_ok(a.drop, a.seeds):
+        raise SystemExit(f"시작값은 {ALLOWED} (모든 줄) 또는 {TEST} (줄 0만)")
     out = Path(a.out)
     if out.exists():
         raise SystemExit(f"{out} 이미 있음: 덮어쓰지 않음")
